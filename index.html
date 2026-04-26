@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Radiológico - João Viegas</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0e1a;
+      color: #fff;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      margin: 20px 0 5px;
+      font-size: 24px;
+    }
+    .dev {
+      text-align: center;
+      color: #8b9bb4;
+      font-size: 12px;
+      margin-bottom: 30px;
+    }
+    .input-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+      color: #8b9bb4;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      background: #1a2332;
+      border: 1px solid #2d3748;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 16px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #00d9ff;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #00d9ff;
+      color: #0a0e1a;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.98); }
+    .resultado {
+      margin-top: 30px;
+      padding: 20px;
+      background: #1a2332;
+      border-radius: 8px;
+      border: 1px solid #00d9ff;
+      display: none;
+    }
+    .resultado h3 {
+      color: #00d9ff;
+      margin-bottom: 15px;
+    }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #2d3748;
+    }
+    .result-item:last-child { border: none; }
+    .result-label { color: #8b9bb4; }
+    .result-value { font-weight: bold; color: #00d9ff; }
+    .aviso {
+      margin-top: 15px;
+      font-size: 11px;
+      color: #ff6b6b;
+      text-align: center;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 11px;
+      color: #4a5568;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚡ Simulador de Dose Radiológica</h1>
+    <p class="dev">Desenvolvido por João Viegas</p>
+    
+    <div class="input-group">
+      <label>Idade do Paciente</label>
+      <input type="number" id="idade" placeholder="Ex: 25" min="0" max="120">
+    </div>
+
+    <div class="input-group">
+      <label>Tipo de Exame</label>
+      <select id="exame">
+        <option value="">Selecione...</option>
+        <option value="torax">Tórax PA</option>
+        <option value="abdomen">Abdômen AP</option>
+        <option value="cranio">Crânio AP/LAT</option>
+        <option value="mao">Mão</option>
+        <option value="joelho">Joelho</option>
+      </select>
+    </div>
+
+    <button onclick="calcular()">Calcular Parâmetros</button>
+
+    <div class="resultado" id="resultado">
+      <h3>Parâmetros Sugeridos</h3>
+      <div class="result-item">
+        <span class="result-label">kV</span>
+        <span class="result-value" id="resKv">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">mAs</span>
+        <span class="result-value" id="resMas">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">Distância (SID)</span>
+        <span class="result-value" id="resDist">-</span>
+      </div>
+      <p class="aviso">⚠️ Valores educacionais. Não usar para exposição real.</p>
+    </div>
+
+    <div class="footer">
+      © 2026 João Viegas - Simulador Educacional
+    </div>
+  </div>
+
+  <script>
+    function calcular() {
+      const idade = parseInt(document.getElementById('idade').value);
+      const exame = document.getElementById('exame').value;
+      
+      if (!idade || !exame) {
+        alert('Preenche idade e tipo de exame');
+        return;
+      }
+
+      let kv, mas, dist;
+      const isAdulto = idade > 16;
+
+      switch(exame) {
+        case 'torax':
+          kv = isAdulto ? 120 : 100 + idade * 0.5;
+          mas = isAdulto ? 2.5 : 1.0 + idade * 0.05;
+          dist = 1.80; // 180cm = 1.8m
+          break;
+        case 'abdomen':
+          kv = isAdulto ? 75 : 60 + idade * 0.6;
+          mas = isAdulto ? 25 : 5 + idade * 0.8;
+          dist = 1.00; // 100cm = 1m
+          break;
+        case 'cranio':
+          kv = isAdulto ? 70 : 60 + idade * 0.4;
+          mas = isAdulto ? 20 : 4 + idade * 0.6;
+          dist = 1.00;
+          break;
+        case 'mao':
+          kv = isAdulto ? 50 : 45 + idade * 0.2;
+          mas = isAdulto ? 2.0 : 1.0 + idade * 0.04;
+          dist = 1.00;
+          break;
+        case 'joelho':
+          kv = isAdulto ? 60 : 50 + idade * 0.4;
+          mas = isAdulto ? 5.0 : 2.0 + idade * 0.1;
+          dist = 1.00;
+          break;
+      }
+
+      document.getElementById('resKv').textContent = Math.round(kv) + ' kV';
+      document.getElementById('resMas').textContent = mas.toFixed(1) + ' mAs';
+      document.getElementById('resDist').textContent = dist.toFixed(2) + ' m'; // Agora em metros
+      document.getElementById('resultado').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
